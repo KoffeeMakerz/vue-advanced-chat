@@ -35,7 +35,11 @@ export default {
 	props: {
 		height: { type: String, required: true },
 		filteredUsersTag: { type: Array, required: true }
-	}
+	},
+
+	emits: [
+		'select-user-tag'
+	]
 }
 </script>
 

@@ -16,11 +16,15 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
+import SvgIcon from '../../components/SvgIcon.vue'
 
 export default {
+
 	name: 'MessagesSearch',
-	components: { SvgIcon }
+	components: { SvgIcon },
+	emits: [
+		'search-message'
+	]
 }
 </script>
 

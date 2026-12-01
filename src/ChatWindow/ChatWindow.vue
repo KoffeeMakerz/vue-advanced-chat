@@ -20,7 +20,7 @@
 				@add-room="addRoom"
 				@room-action-handler="roomActionHandler"
 			>
-				<template v-for="(i, name) in $scopedSlots" #[name]="data">
+				<template v-for="(i, name) in $slots" #[name]="data">
 					<slot :name="name" v-bind="data" />
 				</template>
 			</rooms-list>
@@ -49,8 +49,8 @@
 				:link-options="linkOptions"
 				:is-mobile="isMobile"
 				:loading-rooms="loadingRooms"
-				:room-info="$listeners['room-info']"
-				:textarea-action="$listeners['textarea-action-handler']"
+				:room-info="parentListener('room-info')"
+				:textarea-action="parentListener('textarea-action-handler')"
 				:accepted-files="acceptedFiles"
 				:max-file-size="maxFileSize"
 				:max-files-sum-size="maxFilesSumSize"
@@ -73,7 +73,7 @@
 				@show-reply-message="showReplyMessage"
 				@change-tab="changeTab"
 			>
-				<template v-for="(i, name) in $scopedSlots" #[name]="data">
+				<template v-for="(i, name) in $slots" #[name]="data">
 					<slot :name="name" v-bind="data" />
 				</template>
 			</room>
@@ -82,15 +82,15 @@
 </template>
 
 <script>
-import RoomsList from './RoomsList/RoomsList'
-import Room from './Room/Room'
+import RoomsList from './RoomsList/RoomsList.vue'
+import Room from './Room/Room.vue'
 
 import locales from '../locales'
 import { defaultThemeStyles, cssThemeVars } from '../themes'
-const {
+import {
 	roomsValidation,
 	partcipantsValidation
-} = require('../utils/data-validation')
+} from '../utils/data-validation'
 
 export default {
 	name: 'ChatContainer',
@@ -143,6 +143,29 @@ export default {
 		activeTab: { type: String, default: 'chat' }
 	},
 
+	emits: [
+		'add-room',
+		'change-tab',
+		'delete-message',
+		'edit-message',
+		'fetch-messages',
+		'fetch-more-rooms',
+		'limit-size-exceeded',
+		'menu-action-handler',
+		'message-action-handler',
+		'open-file',
+		'open-user-tag',
+		'rename-room',
+		'room-action-handler',
+		'room-info',
+		'send-message',
+		'send-message-reaction',
+		'show-reply-message',
+		'textarea-action-handler',
+		'toggle-rooms-list',
+		'typing-message'
+	],
+
 	data() {
 		return {
 			room: {},
@@ -163,7 +186,7 @@ export default {
 			const defaultStyles = defaultThemeStyles[this.theme]
 			const customStyles = {}
 
-			Object.keys(defaultStyles).map(key => {
+			Object.keys(defaultStyles).forEach(key => {
 				customStyles[key] = {
 					...defaultStyles[key],
 					...(this.styles[key] || {})
@@ -184,6 +207,8 @@ export default {
 
 	watch: {
 		rooms: {
+			// Vue 2 fired array watchers on push/splice; deep: 1 keeps that without watching changes inside items.
+			deep: 1,
 			immediate: true,
 			handler(newVal, oldVal) {
 				if (
@@ -238,7 +263,9 @@ export default {
 		},
 
 		newMessage(val) {
-			this.$set(this.messages, val.index, val.message)
+			// Replaces a message in place, as this.$set did in Vue 2; the parent owns the array and expects it.
+			// eslint-disable-next-line vue/no-mutating-props
+			this.messages[val.index] = val.message
 		}
 	},
 
@@ -250,6 +277,19 @@ export default {
 	},
 
 	methods: {
+		/**
+		 * The parent's listener for an event, or null. Vue 2's $listeners gave this directly; in Vue 3 listeners for
+		 * declared events live on the component's vnode props (e.g. room-info -> onRoomInfo).
+		 */
+		parentListener(event) {
+			const key =
+				'on' +
+				event
+					.split('-')
+					.map(part => part.charAt(0).toUpperCase() + part.slice(1))
+					.join('')
+			return (this.$.vnode.props || {})[key] || null
+		},
 		updateResponsive() {
 			this.isMobile = window.innerWidth < this.responsiveBreakpoint
 		},

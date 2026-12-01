@@ -1,6 +1,6 @@
 // Credits to https://github.com/grishkovelli/vue-audio-recorder
 
-import Mp3Encoder from './mp3-encoder'
+import Mp3Encoder, { loadMp3Encoder } from './mp3-encoder'
 
 export default class {
 	constructor(options = {}) {
@@ -37,17 +37,18 @@ export default class {
 
 		this.beforeRecording && this.beforeRecording('start recording')
 
-		navigator.mediaDevices
-			.getUserMedia(constraints)
-			.then(this._micCaptured.bind(this))
-			.catch(this._micError.bind(this))
-
 		this.isPause = false
 		this.isRecording = true
 
-		if (!this.lameEncoder) {
-			this.lameEncoder = new Mp3Encoder(this.encoderOptions)
-		}
+		loadMp3Encoder()
+			.then(() => {
+				if (!this.lameEncoder) {
+					this.lameEncoder = new Mp3Encoder(this.encoderOptions)
+				}
+				return navigator.mediaDevices.getUserMedia(constraints)
+			})
+			.then(this._micCaptured.bind(this))
+			.catch(this._micError.bind(this))
 	}
 
 	stop() {

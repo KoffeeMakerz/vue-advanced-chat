@@ -67,10 +67,8 @@
 								:total-steps="100"
 								:diameter="50"
 								circle-color="#f3f3f3"
-								start-color="#442D65"
-								stop-color="#442D65"
+								color="#442D65"
 								:circle-width="5"
-								inner-display="slot"
 							>
 								<div>{{ message.uploadingScore + '%' }}</div>
 							</progress-circle>
@@ -86,7 +84,7 @@
 							:current-user-id="currentUserId"
 							@show-reply-message="showReplyMessage"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</message-reply>
@@ -106,7 +104,7 @@
 							:link-options="linkOptions"
 							@open-user-tag="openUserTag"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</format-message>
@@ -121,7 +119,7 @@
 							:image-hover="imageHover"
 							@open-file="openFile"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</message-image>
@@ -137,7 +135,7 @@
 								:link-options="linkOptions"
 								@open-user-tag="openUserTag"
 							>
-								<template v-for="(i, name) in $scopedSlots" #[name]="data">
+								<template v-for="(i, name) in $slots" #[name]="data">
 									<slot :name="name" v-bind="data" />
 								</template>
 							</format-message>
@@ -149,7 +147,7 @@
 							@update-progress-time="progressTime = $event"
 							@hover-audio-progress="hoverAudioProgress = $event"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</audio-player>
@@ -246,7 +244,7 @@
 							@message-action-handler="messageActionHandler"
 							@send-message-reaction="sendMessageReaction($event)"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</message-actions>
@@ -265,22 +263,22 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
-import FormatMessage from '../../components/FormatMessage'
+import SvgIcon from '../../components/SvgIcon.vue'
+import FormatMessage from '../../components/FormatMessage.vue'
 
-import MessageReply from './MessageReply'
-import MessageImage from './MessageImage'
-import MessageActions from './MessageActions'
-import MessageReactions from './MessageReactions'
-import AudioPlayer from './AudioPlayer'
-import { ProgressCircle } from 'vue-progress-circle'
+import MessageReply from './MessageReply.vue'
+import MessageImage from './MessageImage.vue'
+import MessageActions from './MessageActions.vue'
+import MessageReactions from './MessageReactions.vue'
+import AudioPlayer from './AudioPlayer.vue'
+import ProgressCircle from '../../components/ProgressCircle.vue'
 
-const { messagesValidation } = require('../../utils/data-validation')
-const {
+import { messagesValidation } from '../../utils/data-validation'
+import {
 	isImageFile,
 	isVideoFile,
 	isAudioFile
-} = require('../../utils/media-file')
+} from '../../utils/media-file'
 
 export default {
 	name: 'Message',
@@ -314,6 +312,16 @@ export default {
 		hideOptions: { type: Boolean, required: true },
 		showMessageOption: { type: Boolean, default: true }
 	},
+
+	emits: [
+		'hide-options',
+		'message-action-handler',
+		'message-added',
+		'open-file',
+		'open-user-tag',
+		'send-message-reaction',
+		'show-reply-message'
+	],
 
 	data() {
 		return {
@@ -371,6 +379,8 @@ export default {
 
 	watch: {
 		newMessages: {
+			// Vue 2 fired array watchers on push/splice; deep: 1 keeps that without watching changes inside items.
+			deep: 1,
 			immediate: true,
 			handler(val) {
 				if (!val.length || !this.showNewMessagesDivider) {

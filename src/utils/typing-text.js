@@ -1,9 +1,9 @@
 export default (room, currentUserId, textMessages) => {
 	if (room.typingUsers && room.typingUsers.length) {
 		const typingUsers = room.users.filter(user => {
-			if (user._id === currentUserId) return
-			if (room.typingUsers.indexOf(user._id) === -1) return
-			if (user.status && user.status.state === 'offline') return
+			if (user._id === currentUserId) return false
+			if (room.typingUsers.indexOf(user._id) === -1) return false
+			if (user.status && user.status.state === 'offline') return false
 			return true
 		})
 

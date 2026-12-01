@@ -9,7 +9,7 @@
 					filteredMessageActions.length && showReactionEmojis ? '70px' : '45px'
 			}"
 		>
-			<transition-group name="vac-slide-left">
+			<transition-group tag="span" name="vac-slide-left">
 				<div
 					v-if="isMessageActions || isMessageReactions"
 					key="1"
@@ -81,19 +81,19 @@
 </template>
 
 <script>
-import vClickOutside from 'v-click-outside'
+import clickOutside from '../../utils/click-outside'
 
-import SvgIcon from '../../components/SvgIcon'
-import EmojiPicker from '../../components/EmojiPicker'
+import SvgIcon from '../../components/SvgIcon.vue'
+import EmojiPicker from '../../components/EmojiPicker.vue'
 
-const { isImageFile } = require('../../utils/media-file')
+import { isImageFile } from '../../utils/media-file'
 
 export default {
 	name: 'MessageActions',
 	components: { SvgIcon, EmojiPicker },
 
 	directives: {
-		clickOutside: vClickOutside.directive
+		clickOutside
 	},
 
 	props: {
@@ -107,6 +107,15 @@ export default {
 		hoverMessageId: { type: [String, Number], default: null },
 		hoverAudioProgress: { type: Boolean, required: true }
 	},
+
+	emits: [
+		'hide-options',
+		'message-action-handler',
+		'send-message-reaction',
+		'update-emoji-opened',
+		'update-message-hover',
+		'update-options-opened'
+	],
 
 	data() {
 		return {

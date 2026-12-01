@@ -21,8 +21,8 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
-import AudioControl from './AudioControl'
+import SvgIcon from '../../components/SvgIcon.vue'
+import AudioControl from './AudioControl.vue'
 
 export default {
 	name: 'AudioPlayer',
@@ -34,6 +34,11 @@ export default {
 	props: {
 		src: { type: String, default: null }
 	},
+
+	emits: [
+		'hover-audio-progress',
+		'update-progress-time'
+	],
 
 	data() {
 		return {

@@ -34,7 +34,7 @@
 				@update-progress-time="progressTime = $event"
 				@hover-audio-progress="hoverAudioProgress = $event"
 			>
-				<template v-for="(i, name) in $scopedSlots" #[name]="data">
+				<template v-for="(i, name) in $slots" #[name]="data">
 					<slot :name="name" v-bind="data" />
 				</template>
 			</audio-player>
@@ -75,7 +75,7 @@
 					:link-options="linkOptions"
 					:reply="true"
 				>
-					<template v-for="(i, name) in $scopedSlots" #[name]="data">
+					<template v-for="(i, name) in $slots" #[name]="data">
 						<slot :name="name" v-bind="data" />
 					</template>
 				</format-message>
@@ -85,15 +85,15 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
-import FormatMessage from '../../components/FormatMessage'
-import AudioPlayer from './AudioPlayer'
+import SvgIcon from '../../components/SvgIcon.vue'
+import FormatMessage from '../../components/FormatMessage.vue'
+import AudioPlayer from './AudioPlayer.vue'
 
-const {
+import {
 	isAudioFile,
 	isImageFile,
 	isVideoFile
-} = require('../../utils/media-file')
+} from '../../utils/media-file'
 
 export default {
 	name: 'MessageReply',
@@ -106,6 +106,10 @@ export default {
 		roomUsers: { type: Array, required: true },
 		currentUserId: { type: [String, Number], required: true }
 	},
+
+	emits: [
+		'show-reply-message'
+	],
 
 	computed: {
 		replyUsername() {

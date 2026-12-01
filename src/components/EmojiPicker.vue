@@ -1,74 +1,77 @@
 <template>
 	<div class="vac-wrapper">
-		<emoji-picker :search="search" @emoji="append">
+		<div>
 			<div
-				slot="emoji-invoker"
-				slot-scope="{ events: { click: clickEvent } }"
 				class="vac-svg-button"
 				:class="{ 'vac-emoji-reaction': emojiReaction }"
 				style="margin-right: -3px"
-				@click.stop="clickEvent"
+				@click.stop="toggle"
 				@click="openEmoji"
 			>
 				<slot name="emoji-picker-icon">
 					<svg-icon name="emoji" :param="emojiReaction ? 'reaction' : ''" />
 				</slot>
 			</div>
-			<div
-				v-if="emojiOpened"
-				slot="emoji-picker"
-				slot-scope="{ emojis, insert }"
-			>
-				<transition name="vac-slide-up" appear>
-					<div
-						class="vac-emoji-picker"
-						:class="{ 'vac-picker-reaction': emojiReaction }"
-						:style="{
-							height: `${emojiPickerHeight}px`,
-							top: positionTop ? emojiPickerHeight : `${emojiPickerTop}px`,
-							display: emojiPickerTop || !emojiReaction ? 'initial' : 'none'
-						}"
-					>
-						<div class="vac-emoji-picker__search">
-							<input
-								v-model="search"
-								type="text"
-								:placeholder="textMessages.SEARCH_EMOJI"
-							/>
-						</div>
-						<div>
-							<div v-for="(emojiGroup, category) in emojis" :key="category">
-								<h5 v-if="category !== 'Frequently used'">
-									{{ category }}
-								</h5>
-								<div v-if="category !== 'Frequently used'" class="vac-emojis">
-									<span
-										v-for="(emoji, emojiName) in emojiGroup"
-										:key="emojiName"
-										:title="emojiName"
-										@click="insert({ emoji, emojiName })"
-									>
-										{{ emoji }}
-									</span>
+			<div v-if="visible" v-click-outside="hide">
+				<div v-if="emojiOpened">
+					<transition name="vac-slide-up" appear>
+						<div
+							class="vac-emoji-picker"
+							:class="{ 'vac-picker-reaction': emojiReaction }"
+							:style="{
+								height: `${emojiPickerHeight}px`,
+								top: positionTop ? emojiPickerHeight : `${emojiPickerTop}px`,
+								display: emojiPickerTop || !emojiReaction ? 'initial' : 'none'
+							}"
+						>
+							<div class="vac-emoji-picker__search">
+								<input
+									v-model="search"
+									type="text"
+									:placeholder="textMessages.SEARCH_EMOJI"
+								/>
+							</div>
+							<div>
+								<div v-for="(emojiGroup, category) in emojis" :key="category">
+									<h5 v-if="category !== 'Frequently used'">
+										{{ category }}
+									</h5>
+									<div v-if="category !== 'Frequently used'" class="vac-emojis">
+										<span
+											v-for="(emoji, emojiName) in emojiGroup"
+											:key="emojiName"
+											:title="emojiName"
+											@click="append({ emoji, emojiName })"
+										>
+											{{ emoji }}
+										</span>
+									</div>
 								</div>
 							</div>
 						</div>
-					</div>
-				</transition>
+					</transition>
+				</div>
 			</div>
-		</emoji-picker>
+		</div>
 	</div>
 </template>
 
 <script>
-import EmojiPicker from 'vue-emoji-picker'
+import emojiTable from '../utils/emojis'
+import clickOutside from '../utils/click-outside'
 
-import SvgIcon from './SvgIcon'
+import SvgIcon from './SvgIcon.vue'
+
+// https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions#escaping
+const escapeRegExp = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 export default {
 	components: {
-		EmojiPicker,
 		SvgIcon
+	},
+
+	directives: {
+		clickOutside
 	},
 
 	props: {
@@ -79,15 +82,52 @@ export default {
 		textMessages: { type: Object, required: true }
 	},
 
+	emits: ['add-emoji', 'open-emoji'],
+
 	data() {
 		return {
 			search: '',
+			visible: false,
 			emojiPickerHeight: 320,
 			emojiPickerTop: 0
 		}
 	},
 
+	computed: {
+		// Same search as vue-emoji-picker: emoji names containing the search text, empty categories dropped.
+		emojis() {
+			if (!this.search) return emojiTable
+			const pattern = new RegExp(`.*${escapeRegExp(this.search)}.*`)
+			const result = {}
+			Object.keys(emojiTable).forEach(category => {
+				const matches = {}
+				Object.keys(emojiTable[category]).forEach(name => {
+					if (pattern.test(name)) matches[name] = emojiTable[category][name]
+				})
+				if (Object.keys(matches).length) result[category] = matches
+			})
+			return result
+		}
+	},
+
+	mounted() {
+		document.addEventListener('keyup', this.escape)
+	},
+
+	beforeUnmount() {
+		document.removeEventListener('keyup', this.escape)
+	},
+
 	methods: {
+		toggle() {
+			this.visible = !this.visible
+		},
+		hide() {
+			this.visible = false
+		},
+		escape(e) {
+			if (this.visible && e.key === 'Escape') this.visible = false
+		},
 		append({ emoji, emojiName }) {
 			this.$emit('add-emoji', { icon: emoji, name: emojiName })
 		},

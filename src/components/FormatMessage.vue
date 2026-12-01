@@ -4,10 +4,9 @@
 		:class="{ 'vac-text-ellipsis': singleLine }"
 	>
 		<div v-if="textFormatting" :class="{ 'vac-text-ellipsis': singleLine }">
-			<template v-for="(message, i) in linkifiedMessage">
+			<template v-for="(message, i) in linkifiedMessage" :key="i">
 				<component
 					:is="message.url ? 'a' : 'span'"
-					:key="i"
 					:class="{
 						'vac-text-ellipsis': singleLine,
 						'vac-text-bold': message.bold,
@@ -52,7 +51,7 @@
 </template>
 
 <script>
-import SvgIcon from './SvgIcon'
+import SvgIcon from './SvgIcon.vue'
 
 import formatString from '../utils/format-string'
 import { IMAGE_TYPES } from '../utils/constants'
@@ -71,6 +70,10 @@ export default {
 		textFormatting: { type: Boolean, required: true },
 		linkOptions: { type: Object, required: true }
 	},
+
+	emits: [
+		'open-user-tag'
+	],
 
 	computed: {
 		linkifiedMessage() {

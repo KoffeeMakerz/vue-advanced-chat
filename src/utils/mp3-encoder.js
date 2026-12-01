@@ -1,26 +1,35 @@
 // Credits to https://github.com/grishkovelli/vue-audio-recorder
 
-let lamejs
-try {
-	lamejs = require('lamejs')
-} catch (_) {
-	lamejs = { missing: true }
-}
+let lamejs = null
 
-const { Mp3Encoder } = lamejs
+const MISSING_LAMEJS =
+	'You must add lamejs in your dependencies to use the audio recorder. Please run "npm install lamejs --save"'
+
+/**
+ * lamejs is optional and only needed for audio recording, so it is loaded the first time a recording starts.
+ * Resolves once the encoder can be created; rejects when lamejs is not installed.
+ */
+export function loadMp3Encoder() {
+	if (lamejs) return Promise.resolve()
+	return import('lamejs')
+		.then(module => {
+			lamejs = module.Mp3Encoder ? module : module.default
+		})
+		.catch(() => {
+			throw new Error(MISSING_LAMEJS)
+		})
+}
 
 export default class {
 	constructor(config) {
-		if (lamejs.missing) {
-			throw new Error(
-				'You must add lamejs in your dependencies to use the audio recorder. Please run "npm install lamejs --save"'
-			)
+		if (!lamejs) {
+			throw new Error(MISSING_LAMEJS)
 		}
 
 		this.bitRate = config.bitRate
 		this.sampleRate = config.sampleRate
 		this.dataBuffer = []
-		this.encoder = new Mp3Encoder(1, this.sampleRate, this.bitRate)
+		this.encoder = new lamejs.Mp3Encoder(1, this.sampleRate, this.bitRate)
 	}
 
 	encode(arrayBuffer) {
@@ -43,7 +52,7 @@ export default class {
 
 		return {
 			id: Date.now(),
-			blob: blob,
+			blob,
 			url: URL.createObjectURL(blob)
 		}
 	}
