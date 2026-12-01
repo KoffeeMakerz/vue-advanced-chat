@@ -1,10 +1,15 @@
 module.exports = {
 	root: true,
+	// Third-party emoji data, kept as published.
+	ignorePatterns: ['src/utils/emojis.js'],
 	env: {
+		browser: true,
 		node: true
 	},
-	extends: ['standard', 'plugin:vue/recommended', '@vue/typescript'],
+	extends: ['standard', 'plugin:vue/vue3-recommended'],
 	rules: {
+		// Internal component names (Room, Message, Loader) predate this rule.
+		'vue/multi-word-component-names': 'off',
 		'no-console': process.env.NODE_ENV === 'production' ? 'error' : 'off',
 		'no-debugger': process.env.NODE_ENV === 'production' ? 'error' : 'off',
 		'vue/no-unused-properties': [
@@ -34,6 +39,7 @@ module.exports = {
 		]
 	},
 	parserOptions: {
-		parser: '@typescript-eslint/parser'
+		ecmaVersion: 'latest',
+		sourceType: 'module'
 	}
 }

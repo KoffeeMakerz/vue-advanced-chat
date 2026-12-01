@@ -1,4 +1,4 @@
-import Vue, { VNode, Component, PluginFunction } from 'vue'
+import { DefineComponent, Plugin, VNode } from 'vue'
 
 export type StringNumber = string | number
 
@@ -152,12 +152,6 @@ export interface AdvancedChatOptions {
 	slots?: Slots
 }
 
-export default class AdvancedChat extends Vue {
-	rooms: Rooms
-	messages: Messages
+declare const AdvancedChat: DefineComponent<Props> & Plugin
 
-	$slots: Slots
-	$props: Props
-
-	static install: PluginFunction<AdvancedChatOptions>
-}
+export default AdvancedChat

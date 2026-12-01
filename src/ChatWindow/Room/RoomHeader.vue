@@ -81,16 +81,11 @@
 </template>
 
 <script>
-import vClickOutside from 'v-click-outside'
 
 import typingText from '../../utils/typing-text'
 
 export default {
 	name: 'RoomHeader',
-
-	directives: {
-		clickOutside: vClickOutside.directive
-	},
 
 	props: {
 		currentUserId: { type: [String, Number], required: true },
@@ -100,6 +95,12 @@ export default {
 		activeTab: { type: String, default: 'chat' },
 		tabs: { type: Object, required: true }
 	},
+
+	emits: [
+		'change-tab',
+		'rename-room',
+		'room-info'
+	],
 
 	data() {
 		return {

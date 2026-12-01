@@ -24,12 +24,16 @@
     import SvgIcon from '../../components/SvgIcon.vue'
 
     export default {
+
         name: 'FileUpload',
         components: { SvgIcon },
         props: {
             index: { type: Number, default: null },
             file: { type: Object, default: null }
         },
+	emits: [
+		'close-single-file'
+	],
         computed: {
             style() {
                 return this.file.isNotDoc ? `background-image: url("${this.file.localUrl}");` : null

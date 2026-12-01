@@ -1,10 +1,10 @@
-import ChatWindow from './ChatWindow'
+import ChatWindow from './ChatWindow.vue'
 
 Object.defineProperty(ChatWindow, 'install', {
 	configurable: false,
 	enumerable: false,
-	value(Vue) {
-		Vue.component('ChatWindow', ChatWindow)
+	value(app) {
+		app.component('ChatWindow', ChatWindow)
 	}
 })
 

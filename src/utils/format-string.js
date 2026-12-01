@@ -1,4 +1,4 @@
-const linkify = require('linkifyjs')
+import * as linkify from 'linkifyjs'
 // require('linkifyjs/plugins/hashtag')(linkify)
 
 export default (text, doLinkify) => {
@@ -63,7 +63,7 @@ function compileToJSON(str) {
 	let minIndexOf = -1
 	let minIndexOfKey = null
 
-	let links = linkify.find(str)
+	const links = linkify.find(str)
 	let minIndexFromLink = false
 
 	if (links.length > 0) {
@@ -81,9 +81,9 @@ function compileToJSON(str) {
 	})
 
 	if (minIndexFromLink && minIndexOfKey !== -1) {
-		let strLeft = str.substr(0, minIndexOf)
-		let strLink = str.substr(minIndexOf, links[0].value.length)
-		let strRight = str.substr(minIndexOf + links[0].value.length)
+		const strLeft = str.substr(0, minIndexOf)
+		const strLink = str.substr(minIndexOf, links[0].value.length)
+		const strRight = str.substr(minIndexOf + links[0].value.length)
 		result.push(strLeft)
 		result.push(strLink)
 		result = result.concat(compileToJSON(strRight))

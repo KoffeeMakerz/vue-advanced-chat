@@ -1,7 +1,7 @@
 export function detectMobile() {
-	var userAgent = getUserAgent()
+	const userAgent = getUserAgent()
 
-	var userAgentPart = userAgent.substr(0, 4)
+	const userAgentPart = userAgent.substr(0, 4)
 
 	return (
 		/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino|android|ipad|playbook|silk/i.test(
@@ -14,7 +14,7 @@ export function detectMobile() {
 }
 
 function getUserAgent() {
-	var userAgent =
+	const userAgent =
 		navigator.userAgent || navigator.vendor || window.opera || null
 
 	if (!userAgent) throw new Error('Failed to look for user agent information.')

@@ -36,7 +36,7 @@
 							:link-options="linkOptions"
 							:reply="true"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</format-message>
@@ -56,10 +56,10 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
-import FormatMessage from '../../components/FormatMessage'
+import SvgIcon from '../../components/SvgIcon.vue'
+import FormatMessage from '../../components/FormatMessage.vue'
 
-const { isImageFile, isVideoFile, isAudioFile } = require('../../utils/media-file')
+import { isImageFile, isVideoFile, isAudioFile } from '../../utils/media-file'
 
 export default {
 	name: 'RoomMessageReply',
@@ -74,6 +74,10 @@ export default {
 		textFormatting: { type: Boolean, required: true },
 		linkOptions: { type: Object, required: true }
 	},
+
+	emits: [
+		'reset-message'
+	],
 
 	computed: {
 		isImageFile() {

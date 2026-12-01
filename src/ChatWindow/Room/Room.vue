@@ -23,7 +23,7 @@
 			@menu-action-handler="$emit('menu-action-handler', $event)"
 			@rename-room="$emit('rename-room', $event)"
 		>
-			<template v-for="(i, name) in $scopedSlots" #[name]="data">
+			<template v-for="(i, name) in $slots" #[name]="data">
 				<slot :name="name" v-bind="data" />
 			</template>
 		</room-header>
@@ -62,20 +62,16 @@
 								v-if="messages.length"
 								:class="{ 'vac-infinite-loading': !messagesLoaded }"
 								force-use-infinite-wrapper=".vac-container-scroll"
-								web-component-name="vue-advanced-chat"
-								spinner="spiral"
 								direction="top"
 								:distance="40"
 								@infinite="loadMoreMessages"
 							>
-								<div slot="spinner">
+								<template #spinner>
 									<loader :show="true" :infinite="true" />
-								</div>
-								<div slot="no-results" />
-								<div slot="no-more" />
+								</template>
 							</infinite-loading>
 						</transition>
-						<transition-group :key="roomId" name="vac-fade-message">
+						<transition-group :key="roomId" tag="span" name="vac-fade-message">
 							<div v-for="(m, i) in messages" :key="m._id">
 								<message
 									:current-user-id="currentUserId"
@@ -103,7 +99,7 @@
 									@hide-options="hideOptions = $event"
 									@show-reply-message="showReplyMessage"
 								>
-									<template v-for="(idx, name) in $scopedSlots" #[name]="data">
+									<template v-for="(idx, name) in $slots" #[name]="data">
 										<slot :name="name" v-bind="data" />
 									</template>
 								</message>
@@ -167,7 +163,7 @@
 					:link-options="linkOptions"
 					@reset-message="resetMessage"
 				>
-					<template v-for="(i, name) in $scopedSlots" #[name]="data">
+					<template v-for="(i, name) in $slots" #[name]="data">
 						<slot :name="name" v-bind="data" />
 					</template>
 				</room-message-reply>
@@ -257,7 +253,7 @@
 							@add-emoji="addEmoji"
 							@open-emoji="emojiOpened = $event"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</emoji-picker>
@@ -320,25 +316,24 @@
 </template>
 
 <script>
-import InfiniteLoading from 'vue-infinite-loading'
-import vClickOutside from 'v-click-outside'
-import emojis from 'vue-emoji-picker/src/emojis'
+import emojis from '../../utils/emojis'
 
-import Loader from '../../components/Loader'
-import SvgIcon from '../../components/SvgIcon'
-import EmojiPicker from '../../components/EmojiPicker'
+import InfiniteLoading from '../../components/InfiniteLoading.vue'
+import Loader from '../../components/Loader.vue'
+import SvgIcon from '../../components/SvgIcon.vue'
+import EmojiPicker from '../../components/EmojiPicker.vue'
 
-import RoomHeader from './RoomHeader'
-import RoomMessageReply from './RoomMessageReply'
-import RoomUsersTag from './RoomUsersTag'
-import RoomEmojis from './RoomEmojis'
-import Message from '../Message/Message'
-import FileUpload from '../Files/FileUpload'
+import RoomHeader from './RoomHeader.vue'
+import RoomMessageReply from './RoomMessageReply.vue'
+import RoomUsersTag from './RoomUsersTag.vue'
+import RoomEmojis from './RoomEmojis.vue'
+import Message from '../Message/Message.vue'
+import FileUpload from '../Files/FileUpload.vue'
 
 import filteredUsers from '../../utils/filter-items'
 import Recorder from '../../utils/recorder'
-const { detectMobile, iOSDevice } = require('../../utils/mobile-detection')
-const { isImageFile, isVideoFile } = require('../../utils/media-file')
+import { detectMobile, iOSDevice } from '../../utils/mobile-detection'
+import { isImageFile, isVideoFile } from '../../utils/media-file'
 
 export default {
 	name: 'Room',
@@ -353,10 +348,6 @@ export default {
 		RoomEmojis,
 		Message,
 		FileUpload
-	},
-
-	directives: {
-		clickOutside: vClickOutside.directive
 	},
 
 	props: {
@@ -390,6 +381,26 @@ export default {
 		textareaAction: { type: Function, default: null },
 		activeTab: { type: String, default: 'chat' }
 	},
+
+	emits: [
+		'change-tab',
+		'delete-message',
+		'edit-message',
+		'fetch-messages',
+		'limit-size-exceeded',
+		'menu-action-handler',
+		'message-action-handler',
+		'open-file',
+		'open-user-tag',
+		'rename-room',
+		'room-info',
+		'send-message',
+		'send-message-reaction',
+		'show-reply-message',
+		'textarea-action-handler',
+		'toggle-rooms-list',
+		'typing-message'
+	],
 
 	data() {
 		return {
@@ -489,29 +500,33 @@ export default {
 				if (val) this.message = this.roomMessage
 			}
 		},
-		messages(newVal, oldVal) {
-			newVal.forEach((message, i) => {
-				if (
-					this.showNewMessagesDivider &&
-					!message.seen &&
-					message.senderId !== this.currentUserId
-				) {
-					this.newMessages.push({
-						_id: message._id,
-						index: i
-					})
+		messages: {
+			// Vue 2 fired array watchers on push/splice; deep: 1 keeps that without watching changes inside items.
+			deep: 1,
+			handler(newVal, oldVal) {
+				newVal.forEach((message, i) => {
+					if (
+						this.showNewMessagesDivider &&
+						!message.seen &&
+						message.senderId !== this.currentUserId
+					) {
+						this.newMessages.push({
+							_id: message._id,
+							index: i
+						})
+					}
+				})
+
+				if (oldVal?.length === newVal?.length - 1) {
+					this.newMessages = []
 				}
-			})
 
-			if (oldVal?.length === newVal?.length - 1) {
-				this.newMessages = []
+				if (this.infiniteState) {
+					this.infiniteState.loaded()
+				}
+
+				setTimeout(() => (this.loadingMoreMessages = false))
 			}
-
-			if (this.infiniteState) {
-				this.infiniteState.loaded()
-			}
-
-			setTimeout(() => (this.loadingMoreMessages = false))
 		},
 		messagesLoaded(val) {
 			if (val) this.loadingMessages = false
@@ -532,18 +547,18 @@ export default {
 			this.updateFooterList(':')
 		})
 
-		this.$refs['roomTextarea'].addEventListener('click', () => {
+		this.$refs.roomTextarea.addEventListener('click', () => {
 			if (isMobile) this.keepKeyboardOpen = true
 			this.updateFooterList('@')
 			this.updateFooterList(':')
 		})
 
-		this.$refs['roomTextarea'].addEventListener('blur', () => {
+		this.$refs.roomTextarea.addEventListener('blur', () => {
 			if (isMobile) setTimeout(() => (this.keepKeyboardOpen = false))
 		})
 	},
 
-	beforeDestroy() {
+	beforeUnmount() {
 		this.stopRecorder()
 	},
 
@@ -587,7 +602,9 @@ export default {
 						element.scrollTo({ top: element.scrollHeight })
 						this.loadingMessages = false
 					})
-				}
+				},
+				// The parent adds messages into the same array; Vue 3 only sees that with deep: 1.
+				{ deep: 1 }
 			)
 		},
 		onMessageAdded({ message, index, ref }) {
@@ -620,7 +637,7 @@ export default {
 			this.scrollIcon = bottomScroll > 500 || this.scrollMessagesCount
 		},
 		updateFooterList(tagChar) {
-			if (!this.$refs['roomTextarea']) return
+			if (!this.$refs.roomTextarea) return
 
 			if (tagChar === '@' && (!this.room.users || this.room.users.length < 2)) {
 				return
@@ -628,12 +645,12 @@ export default {
 
 			if (
 				this.textareaCursorPosition ===
-				this.$refs['roomTextarea'].selectionStart
+				this.$refs.roomTextarea.selectionStart
 			) {
 				return
 			}
 
-			this.textareaCursorPosition = this.$refs['roomTextarea'].selectionStart
+			this.textareaCursorPosition = this.$refs.roomTextarea.selectionStart
 
 			let position = this.textareaCursorPosition
 
@@ -666,7 +683,7 @@ export default {
 			}
 		},
 		getCharPosition(tagChar) {
-			const cursorPosition = this.$refs['roomTextarea'].selectionStart
+			const cursorPosition = this.$refs.roomTextarea.selectionStart
 
 			let position = cursorPosition
 			while (position > 0 && this.message.charAt(position - 1) !== tagChar) {
@@ -781,17 +798,17 @@ export default {
 			setTimeout(() => this.focusTextarea(disableMobileFocus))
 		},
 		resetTextareaSize() {
-			if (!this.$refs['roomTextarea']) return
-			this.$refs['roomTextarea'].style.height = '20px'
+			if (!this.$refs.roomTextarea) return
+			this.$refs.roomTextarea.style.height = '20px'
 		},
 		focusTextarea(disableMobileFocus) {
 			if (detectMobile() && disableMobileFocus) return
-			if (!this.$refs['roomTextarea']) return
-			this.$refs['roomTextarea'].focus()
+			if (!this.$refs.roomTextarea) return
+			this.$refs.roomTextarea.focus()
 
 			if (this.cursorRangePosition) {
 				setTimeout(() => {
-					this.$refs['roomTextarea'].setSelectionRange(
+					this.$refs.roomTextarea.setSelectionRange(
 						this.cursorRangePosition,
 						this.cursorRangePosition
 					)
@@ -800,7 +817,7 @@ export default {
 			}
 		},
 		preventKeyboardFromClosing() {
-			if (this.keepKeyboardOpen) this.$refs['roomTextarea'].focus()
+			if (this.keepKeyboardOpen) this.$refs.roomTextarea.focus()
 		},
 		sendMessage() {
 			let message = this.message.trim()
@@ -927,7 +944,7 @@ export default {
 			this.$emit('typing-message', this.message)
 		},
 		resizeTextarea() {
-			const el = this.$refs['roomTextarea']
+			const el = this.$refs.roomTextarea
 
 			if (!el) return
 
@@ -974,7 +991,7 @@ export default {
 					type: file.type,
 					extension: file.name.substring(typeIndex + 1),
 					localUrl: fileURL,
-					isNotDoc: isNotDoc
+					isNotDoc
 				}
 				this.files.push(this.file)
 				this.selectedFilesSize = totalSize

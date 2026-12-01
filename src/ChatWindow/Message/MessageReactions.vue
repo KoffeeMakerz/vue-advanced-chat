@@ -1,5 +1,5 @@
 <template>
-	<transition-group v-if="!message.deleted" name="vac-slide-left">
+	<transition-group v-if="!message.deleted" tag="span" name="vac-slide-left">
 		<button
 			v-for="(reaction, key) in message.reactions"
 			v-show="reaction.length"
@@ -27,6 +27,10 @@ export default {
 		message: { type: Object, required: true },
 		emojisList: { type: Object, required: true }
 	},
+
+	emits: [
+		'send-message-reaction'
+	],
 
 	methods: {
 		getEmojiByName(emojiName) {

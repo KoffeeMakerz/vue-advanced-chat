@@ -26,7 +26,7 @@
 </template>
 
 <script>
-import SvgIcon from '../../components/SvgIcon'
+import SvgIcon from '../../components/SvgIcon.vue'
 
 export default {
 	name: 'RoomsSearch',
@@ -37,7 +37,12 @@ export default {
 		showAddRoom: { type: Boolean, required: true },
 		rooms: { type: Array, required: true },
 		loadingRooms: { type: Boolean, required: true }
-	}
+	},
+
+	emits: [
+		'add-room',
+		'search-room'
+	]
 }
 </script>
 

@@ -73,7 +73,7 @@
 							:text-messages="textMessages"
 							@room-action-handler="$emit('room-action-handler', $event)"
 						>
-							<template v-for="(i, name) in $scopedSlots" #[name]="data">
+							<template v-for="(i, name) in $slots" #[name]="data">
 								<slot :name="name" v-bind="data" />
 							</template>
 						</room-content>
@@ -82,15 +82,11 @@
 						<infinite-loading
 							v-if="rooms.length && !loadingRooms"
 							force-use-infinite-wrapper=".vac-room-list"
-							web-component-name="vue-advanced-chat"
-							spinner="spiral"
 							@infinite="loadMoreRooms"
 						>
-							<div slot="spinner">
+							<template #spinner>
 								<loader :show="true" :infinite="true" />
-							</div>
-							<div slot="no-results" />
-							<div slot="no-more" />
+							</template>
 						</infinite-loading>
 					</transition>
 				</div>
@@ -100,13 +96,13 @@
 </template>
 
 <script>
-import InfiniteLoading from 'vue-infinite-loading'
+import InfiniteLoading from '../../components/InfiniteLoading.vue'
 
-import Loader from '../../components/Loader'
+import Loader from '../../components/Loader.vue'
 
-import RoomContent from './RoomContent'
+import RoomContent from './RoomContent.vue'
 
-import SvgIcon from '../../components/SvgIcon'
+import SvgIcon from '../../components/SvgIcon.vue'
 
 export default {
 	name: 'RoomsList',
@@ -131,6 +127,14 @@ export default {
 		roomTypes: { type: Array, required: true }
 	},
 
+	emits: [
+		'add-room',
+		'fetch-more-rooms',
+		'fetch-room',
+		'loading-more-rooms',
+		'room-action-handler'
+	],
+
 	data() {
 		return {
 			groupRooms: [],
@@ -154,6 +158,8 @@ export default {
 					this.loadingMoreRooms = false
 				}
 			},
+			// Vue 2 fired array watchers on push/splice; deep: 1 keeps that without watching changes inside items.
+			deep: 1,
 			immediate: true
 		},
 		roomTypes: {

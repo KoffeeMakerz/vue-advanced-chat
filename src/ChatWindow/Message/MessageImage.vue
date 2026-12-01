@@ -43,7 +43,7 @@
 			:link-options="linkOptions"
 			@open-user-tag="$emit('open-user-tag')"
 		>
-			<template v-for="(i, name) in $scopedSlots" #[name]="data">
+			<template v-for="(i, name) in $slots" #[name]="data">
 				<slot :name="name" v-bind="data" />
 			</template>
 		</format-message>
@@ -51,11 +51,11 @@
 </template>
 
 <script>
-import Loader from '../../components/Loader'
-import SvgIcon from '../../components/SvgIcon'
-import FormatMessage from '../../components/FormatMessage'
+import Loader from '../../components/Loader.vue'
+import SvgIcon from '../../components/SvgIcon.vue'
+import FormatMessage from '../../components/FormatMessage.vue'
 
-const { isImageFile } = require('../../utils/media-file')
+import { isImageFile } from '../../utils/media-file'
 
 export default {
 	name: 'MessageImage',
@@ -69,6 +69,11 @@ export default {
 		linkOptions: { type: Object, required: true },
 		imageHover: { type: Boolean, required: true }
 	},
+
+	emits: [
+		'open-file',
+		'open-user-tag'
+	],
 
 	data() {
 		return {

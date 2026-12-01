@@ -81,23 +81,18 @@
 </template>
 
 <script>
-import vClickOutside from 'v-click-outside'
 
-import SvgIcon from '../../components/SvgIcon'
-import FormatMessage from '../../components/FormatMessage'
+import SvgIcon from '../../components/SvgIcon.vue'
+import FormatMessage from '../../components/FormatMessage.vue'
 
 import typingText from '../../utils/typing-text'
-const { isAudioFile } = require('../../utils/media-file')
+import { isAudioFile } from '../../utils/media-file'
 
 export default {
 	name: 'RoomsContent',
 	components: {
 		SvgIcon,
 		FormatMessage
-	},
-
-	directives: {
-		clickOutside: vClickOutside.directive
 	},
 
 	props: {
